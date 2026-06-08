@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+openai
+qdrant-client
+pypdf
+sentence-transformers
+python-multipart
+langchain-text-splitters
+python-dotenv
