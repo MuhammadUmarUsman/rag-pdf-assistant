@@ -3,7 +3,6 @@
 import os
 import uuid
 
-from qdrant_client.models import Distance, VectorParams
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_qdrant import QdrantVectorStore
@@ -14,7 +13,14 @@ from langchain_classic.chains import create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from fastapi import HTTPException
 
-from config import LLM_BASE_URL, LLM_MODEL, collection_name, get_qdrant_client, upload_dir
+from config import (
+    LLM_BASE_URL,
+    LLM_MODEL,
+    collection_name,
+    ensure_collection,
+    get_qdrant_client,
+    upload_dir,
+)
 
 ID = "langchain"
 LABEL = "LangChain"
@@ -37,18 +43,22 @@ _rag_chain = None
 _vectorstore = None
 
 
-def _ensure_collection() -> None:
-    if COLLECTION not in {c.name for c in qdrant_client.get_collections().collections}:
-        qdrant_client.create_collection(
-            collection_name=COLLECTION,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
-        )
+def _collection_exists() -> bool:
+    return COLLECTION in {c.name for c in qdrant_client.get_collections().collections}
+
+
+def _reset_vectorstore() -> None:
+    global _vectorstore, _rag_chain
+    _vectorstore = None
+    _rag_chain = None
 
 
 def _get_vectorstore() -> QdrantVectorStore:
     global _vectorstore
+    if not _collection_exists():
+        _reset_vectorstore()
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     if _vectorstore is None:
-        _ensure_collection()
         _vectorstore = QdrantVectorStore(
             client=qdrant_client, collection_name=COLLECTION, embedding=embeddings
         )
@@ -91,6 +101,7 @@ def upload(path: str, filename: str) -> dict:
         chunk.metadata["chunk_index"] = i
         chunk.metadata["document_id"] = document_id
 
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     _get_vectorstore().add_documents(chunks)
     return {
         "message": "PDF uploaded and processed successfully",
@@ -100,6 +111,7 @@ def upload(path: str, filename: str) -> dict:
 
 
 def chat(question: str) -> dict:
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     result = _get_rag_chain().invoke({"input": question})
     docs = result.get("context", [])
     if not docs:

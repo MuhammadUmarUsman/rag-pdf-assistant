@@ -3,11 +3,11 @@
 import json
 import uuid
 
-from qdrant_client.models import Distance, VectorParams, PointStruct
+from qdrant_client.models import PointStruct
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
-from config import collection_name, corpus_path, get_qdrant_client, upload_dir
+from config import collection_name, corpus_path, ensure_collection, get_qdrant_client, upload_dir
 from strategies.shared import extract_pages, generate_answer, split_text
 
 ID = "hybrid"
@@ -60,14 +60,6 @@ def _save_corpus() -> None:
 _load_corpus()
 
 
-def _ensure_collection() -> None:
-    if COLLECTION not in {c.name for c in qdrant.get_collections().collections}:
-        qdrant.create_collection(
-            collection_name=COLLECTION,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
-        )
-
-
 def _pages_to_records(pages: list[dict], source: str, document_id: str) -> list[dict]:
     records = []
     for page in pages:
@@ -113,7 +105,7 @@ def upload(path: str, filename: str) -> dict:
         )
         for r, v in zip(records, vectors)
     ]
-    _ensure_collection()
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     qdrant.upsert(collection_name=COLLECTION, points=points)
     _corpus.extend(records)
     _save_corpus()
@@ -162,7 +154,7 @@ def _rerank(question: str, chunk_ids: list[str]) -> list[dict]:
 
 
 def chat(question: str) -> dict:
-    _ensure_collection()
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     if not _corpus:
         return {"answer": "No documents indexed yet. Upload a PDF first.", "sources": [], "citations": []}
 

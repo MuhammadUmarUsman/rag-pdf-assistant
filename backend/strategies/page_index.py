@@ -2,10 +2,10 @@
 
 import uuid
 
-from qdrant_client.models import Distance, VectorParams, PointStruct
+from qdrant_client.models import PointStruct
 from sentence_transformers import SentenceTransformer
 
-from config import collection_name, get_qdrant_client, upload_dir
+from config import collection_name, ensure_collection, get_qdrant_client, upload_dir
 from strategies.shared import extract_pages, generate_answer
 
 ID = "page_index"
@@ -26,14 +26,6 @@ VECTOR_SIZE = (
     else embedding_model.get_sentence_embedding_dimension()
 )
 qdrant = get_qdrant_client()
-
-
-def _ensure_collection() -> None:
-    if COLLECTION not in {c.name for c in qdrant.get_collections().collections}:
-        qdrant.create_collection(
-            collection_name=COLLECTION,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
-        )
 
 
 def _embed_texts(texts: list[str]) -> list[list[float]]:
@@ -63,7 +55,7 @@ def upload(path: str, filename: str) -> dict:
         )
         for page, vector in zip(pages, vectors)
     ]
-    _ensure_collection()
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     qdrant.upsert(collection_name=COLLECTION, points=points)
     return {
         "message": "PDF uploaded and indexed by page successfully",
@@ -73,7 +65,7 @@ def upload(path: str, filename: str) -> dict:
 
 
 def chat(question: str) -> dict:
-    _ensure_collection()
+    ensure_collection(COLLECTION, VECTOR_SIZE)
     query = embedding_model.encode(question, convert_to_numpy=True).tolist()
     hits = qdrant.query_points(collection_name=COLLECTION, query=query, limit=TOP_K).points
     if not hits:

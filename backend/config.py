@@ -22,6 +22,7 @@ from pathlib import Path
 import os
 
 from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, VectorParams
 
 BACKEND_DIR = Path(__file__).resolve().parent
 DATA_DIR = BACKEND_DIR / "data"
@@ -56,3 +57,12 @@ def corpus_path(strategy_id: str) -> Path:
 
 def collection_name(strategy_id: str) -> str:
     return f"rag_{strategy_id}"
+
+
+def ensure_collection(name: str, vector_size: int) -> None:
+    client = get_qdrant_client()
+    if name not in {c.name for c in client.get_collections().collections}:
+        client.create_collection(
+            collection_name=name,
+            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+        )
