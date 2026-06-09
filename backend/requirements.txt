@@ -4,6 +4,14 @@ openai
 qdrant-client
 pypdf
 sentence-transformers
+rank-bm25
 python-multipart
 langchain-text-splitters
+langchain
+langchain-core
+langchain-classic
+langchain-community
+langchain-openai
+langchain-huggingface
+langchain-qdrant
 python-dotenv

@@ -1,6 +1,6 @@
 backend/.env
-backend/uploads/
-uploads/
+backend/data/
+backend/__pycache__/
 __pycache__/
 *.pyc
 frontend/node_modules/

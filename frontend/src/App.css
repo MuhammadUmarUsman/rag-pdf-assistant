@@ -20,6 +20,135 @@ header h1 {
   font-size: 0.95rem;
 }
 
+.backend-panel .backend-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.backend-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.backend-label {
+  flex: 1;
+}
+
+.backend-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.backend-warning {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--error);
+}
+
+.status-dot.small {
+  width: 8px;
+  height: 8px;
+}
+
+.message-metrics {
+  margin: 0.5rem 0 0 !important;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.citations-list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.citations-list.compact {
+  margin-top: 0.45rem;
+}
+
+.citations-list li {
+  margin-bottom: 0.35rem;
+}
+
+.citation-excerpt {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.benchmark-panel {
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.benchmark-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.benchmark-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.benchmark-table th,
+.benchmark-table td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.benchmark-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.benchmark-table td.ok {
+  color: var(--success);
+}
+
+.benchmark-table td.fail {
+  color: var(--error);
+  font-size: 0.8rem;
+}
+
+.benchmark-answers {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.benchmark-answer {
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+}
+
+.benchmark-answer p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+footer button.link-btn {
+  font-size: 0.8rem;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
